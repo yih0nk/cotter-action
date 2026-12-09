@@ -64,8 +64,9 @@ fails, and leaves a comment like this:
 
 ## What it does
 
-1. Installs `cotterbot` from PyPI (pin with `cotter-version`, add pip extras
-   with `extras` — e.g. `extras: onnx` to load `.onnx` policies).
+1. Installs `cotterbot[all]` from PyPI: the simulator, PyTorch,
+   Stable-Baselines3, ONNX, STL and falsification support (pin with
+   `cotter-version`, add more extras with `extras`).
 2. Runs `cotter run` (full battery) or `cotter compare` (regression only).
 3. Writes the report to the **job summary** and, on pull requests, a
    **sticky PR comment** (updated in place on re-runs, not duplicated).
@@ -99,8 +100,8 @@ regression-on-retrain check, and a nightly full battery.
 | `baseline` | `""` | Baseline policy for `compare` mode. |
 | `env` | `""` | Gymnasium env id override (defaults to the config's `env`). |
 | `cotter-version` | `""` | `cotterbot` version to install (e.g. `0.1.0`). Empty = latest. |
-| `extras` | `""` | Pip extras to install with cotterbot (e.g. `onnx` to load `.onnx` policies). |
-| `python-version` | `3.11` | Python version. |
+| `extras` | `""` | Pip extras on top of `cotterbot[all]`, which is always installed (e.g. `lerobot`). |
+| `python-version` | `3.12` | Python version (3.11 to 3.13). |
 | `title` | `Cotter report` | Heading in the summary and comment. |
 | `comment` | `true` | Post/update a sticky PR comment (pull_request events only). |
 | `comment-tag` | `default` | Identifier for the sticky comment, so multiple Cotter jobs each own one. |
