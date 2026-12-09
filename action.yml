@@ -1,4 +1,4 @@
-name: "Cotter — robot policy compliance gate"
+name: "Cotter — robot policy test gate"
 description: >-
   Run Cotter's performance / safety / regression / adversarial test battery
   on a trained robot policy, gate the build on the result, and post a sticky
@@ -33,13 +33,13 @@ inputs:
     required: false
     default: ""
   extras:
-    description: "Comma-separated pip extras to install with cotterbot (e.g. 'onnx' for ONNX policy support)."
+    description: "Extra pip extras on top of cotterbot[all] (e.g. 'lerobot')."
     required: false
     default: ""
   python-version:
     description: "Python version for the run."
     required: false
-    default: "3.11"
+    default: "3.12"
   title:
     description: "Heading used in the job summary and PR comment."
     required: false
@@ -97,14 +97,20 @@ runs:
 
     - name: Install cotterbot
       shell: bash
+      env:
+        INPUT_EXTRAS: ${{ inputs.extras }}
+        INPUT_VERSION: ${{ inputs.cotter-version }}
       run: |
         python -m pip install --upgrade pip
-        name="cotterbot"
-        if [ -n "${{ inputs.extras }}" ]; then
-          name="cotterbot[${{ inputs.extras }}]"
+        # 'all' brings the simulator, torch and stable-baselines3 on cotterbot >= 0.4;
+        # older releases bundle them and pip ignores the unknown extra with a warning.
+        extras="all"
+        if [ -n "$INPUT_EXTRAS" ]; then
+          extras="all,${INPUT_EXTRAS}"
         fi
-        if [ -n "${{ inputs.cotter-version }}" ]; then
-          pip install "${name}==${{ inputs.cotter-version }}"
+        name="cotterbot[${extras}]"
+        if [ -n "$INPUT_VERSION" ]; then
+          pip install "${name}==${INPUT_VERSION}"
         else
           pip install "${name}"
         fi
